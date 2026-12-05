@@ -1,6 +1,6 @@
 {
   "name": "ravenblack",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared city map, buildings, coordinates, and navigation utilities for RavenBlack Vampires",
   "type": "module",
   "main": "./dist/src/index.js",

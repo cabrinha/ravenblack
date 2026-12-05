@@ -1,4 +1,4 @@
-import { BANKS, TRANSIT_STATIONS } from './city.js';
+import { BANKS, CITY_SIZE, TRANSIT_STATIONS, getDistanceScore } from './city.js';
 import type { Building, Coordinate, PathfindingResult, Route, RouteStep } from './types.js';
 
 /** Chebyshev distance between two points (diagonal movement allowed). */
@@ -96,4 +96,35 @@ export function findOptimalRoute(start: Coordinate, destination: Coordinate): Pa
     transitRoute && transitRoute.totalMoves < walkingRoute.totalMoves ? transitRoute : walkingRoute;
 
   return { walkingRoute, transitRoute, recommendedRoute };
+}
+
+/**
+ * Find the closest grid coordinate (by Chebyshev AP distance) whose
+ * bank-distance score meets minScore. Falls back to the global max-score cell
+ * if minScore exceeds the map maximum.
+ */
+export function nearestHighScoreCoord(x: number, y: number, minScore: number): Coordinate {
+  let best: Coordinate | null = null;
+  let bestDist = Number.POSITIVE_INFINITY;
+  let bestScore = -1;
+  let fallback: Coordinate = { x: 100, y: 100 };
+  let fallbackScore = -1;
+
+  for (let cy = 1; cy <= CITY_SIZE; cy++) {
+    for (let cx = 1; cx <= CITY_SIZE; cx++) {
+      const score = getDistanceScore(cx, cy);
+      if (score > fallbackScore) {
+        fallbackScore = score;
+        fallback = { x: cx, y: cy };
+      }
+      if (score < minScore) continue;
+      const dist = Math.max(Math.abs(cx - x), Math.abs(cy - y));
+      if (dist < bestDist || (dist === bestDist && score > bestScore)) {
+        bestDist = dist;
+        bestScore = score;
+        best = { x: cx, y: cy };
+      }
+    }
+  }
+  return best ?? fallback;
 }

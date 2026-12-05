@@ -525,3 +525,6 @@ export function getDistanceScore(x: number, y: number): number {
   const maxDistance = 400;
   return Math.min(minDistance / maxDistance, 1);
 }
+
+/** Alias matching skeleton's bankDistanceScore helper. */
+export const bankDistanceScore = getDistanceScore;
